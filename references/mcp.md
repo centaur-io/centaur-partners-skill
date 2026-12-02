@@ -23,6 +23,14 @@ Legacy `list_traders` retains `tradeCount`, `minTrades=3`, signal visibility, an
 
 `list_views` (beta): trade views, newest first by `writtenAt` then `id`. Accepts `traderIds`, `traderRefs`, `assetIds`, `assetRefs`, `directions` (`long`, `short`), `startTime`/`endTime` on `writtenAt`, `limit` (max `200`), and `cursor`. Rows have `id`, `direction`, `traderId`, `assetId`, `messageId`, and `writtenAt`. An explicit `startTime` is never moved forward. Requires `views.read`; a missing-permission error on an older connection means reconnect once and approve the new scope. `list_events` does not return trade views.
 
+`list_theses`: the top theses across every asset. Accepts `limit` (default `15`, max `50`), `state` (`live` default, by importance; `ended`, the theses that ended in the last 30 days, newest first), and the arrays `assetClass` (`crypto`, `stocks`, `indices`, `commodities`, `fx`), `side` (`long`, `short`, `both`) and `status`. A filter keeps theses that match any of its values. No cursor. Each thesis carries `assetId`.
+
+`get_asset_theses`: one asset's theses. Accepts exactly one of `assetId` and `assetRef` (ticker or slug), plus `limit` and `state` as above. Returns `assetId`, `generation` (`null` when the asset has no theses yet) and `theses`.
+
+`get_thesis`: one thesis. Accepts `thesisId`, `limit` (linked trade events and trade views per page, default `10`, max `100`), `cursor` (`links.nextCursor`) and `backerLimit` (default `10`, max `50`). The first page carries `thesis` and `backers` (counting first, then by weight, each with up to 3 reasons and `reasonsTotal`); later pages carry only `thesisId`, `generation` and `links`. A reason's `source.messageId` hydrates with `list_messages` `ids`.
+
+The three thesis tools need `theses.read`, which comes with `messages.read` and `stats.read`. Without it they return `Missing required permission: theses.read, which comes with messages.read and stats.read`.
+
 `list_positions` — accepts `positionIds` and returns `timeBasedPerformances` for `1D`, `7D`, and `30D`; each window exposes `status` and `returnPercentage` only.
 
 `rank_traders` — accepts `metric` (`event_count` default, `position_count`, `win_rate`, `avg_return`, `median_return`, `sharpe_ratio`), optional `assetIds`, `direction`, `timeBasedPerformanceWindow` (default `30D`), `minPositions` (default `3`), `startTime`, `endTime` (default UTC year-to-date), and `limit` (default `10`, max `50`). Results are bounded with no cursor; `meta.totalCandidates` reports how many traders qualified. Performance rows expose sampled and scored coverage. Structurally invalid combinations return requested and resolved values plus valid alternatives. The tool does not alter the request. Choose an alternative, retry explicitly, and disclose the change.

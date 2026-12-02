@@ -34,6 +34,15 @@ curl -s 'https://api.centaur.io/v2/views?traderIds=<trader-id>&assetIds=<asset-i
 
 A trade view is what the trader thinks, not a trade. Requires `views.read`.
 
+## The top long theses on stocks
+
+```bash
+curl -s 'https://api.centaur.io/v2/theses?assetClass=stocks&side=long&limit=10' \
+  -H "x-api-key: $CENTAUR_API_KEY"
+```
+
+Ranked by importance. Pass a thesis `id` to `GET /v2/theses/{thesisId}` for its backers and reasons. Requires `theses.read`, which comes with `messages.read` and `stats.read`.
+
 ## Trader activity with a minimum position count
 
 ```bash
