@@ -25,9 +25,9 @@ Legacy `list_traders` retains `tradeCount`, `minTrades=3`, signal visibility, an
 
 `list_theses`: the top theses across every asset. Accepts `limit` (default `15`, max `50`), `state` (`live` default, by importance; `ended`, the theses that ended in the last 30 days, newest first), and the arrays `assetClass` (`crypto`, `stocks`, `indices`, `commodities`, `fx`), `side` (`long`, `short`, `both`) and `status`. A filter keeps theses that match any of its values. No cursor. Each thesis carries `assetId`.
 
-`get_asset_theses`: one asset's theses. Accepts exactly one of `assetId` and `assetRef` (ticker or slug), plus `limit` and `state` as above. Returns `assetId`, `generation` (`null` when the asset has no theses yet) and `theses`.
+`get_asset_theses`: one asset's theses. Accepts exactly one of `assetId` and `assetRef` (ticker or slug), plus `limit` and `state` as above. Returns `assetId`, `generation` and `theses`; when Centaur has not built theses for the asset, `generation` is `null` and `theses` is empty. An unknown `assetRef` returns `ASSET_NOT_FOUND`, an ambiguous one `AMBIGUOUS_IDENTIFIER`.
 
-`get_thesis`: one thesis. Accepts `thesisId`, `limit` (linked trade events and trade views per page, default `10`, max `100`), `cursor` (`links.nextCursor`) and `backerLimit` (default `10`, max `50`). The first page carries `thesis` and `backers` (counting first, then by weight, each with up to 3 reasons and `reasonsTotal`); later pages carry only `thesisId`, `generation` and `links`. A reason's `source.messageId` hydrates with `list_messages` `ids`.
+`get_thesis`: one thesis. Accepts `thesisId`, `limit` (linked trade events and trade views per page, default `10`, max `100`), `cursor` (`links.nextCursor`) and `backerLimit` (default `10`, max `50`). The first page carries `thesis` and `backers` (counting first, then by weight, each with up to 3 reasons and `reasonsTotal`); on later pages `thesis` and `backers` are `null`. A reason's `source.messageId` hydrates with `list_messages` `ids`.
 
 The three thesis tools need `theses.read`, which comes with `messages.read` and `stats.read`. Without it they return `Missing required permission: theses.read, which comes with messages.read and stats.read`.
 
